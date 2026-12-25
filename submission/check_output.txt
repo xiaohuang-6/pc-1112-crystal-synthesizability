@@ -1,4 +1,4 @@
-{"passed": 33, "problem": "PC-1112", "status": "PASS", "total": 33, "verifier": "verify.py (pure Python 3 stdlib)"}
+{"passed": 34, "problem": "PC-1112", "status": "PASS", "total": 34, "verifier": "verify.py (pure Python 3 stdlib)"}
 PASS | schema_problem_id | problem_id=PC-1112 branch=cluster_else
 PASS | schema_columns | n_cols=21
 PASS | schema_row_count | rows=40960
@@ -31,4 +31,5 @@ PASS | regime_top1_plus_inv_eq_1 | conservation identity
 PASS | ostwald_ehull_worse_than_random | n_ostwald=2
 PASS | barrier_dom_Icnt_gt_99pct | top1=[0.9941, 0.998]
 PASS | mobility_dom_Icnt_beats_Ito | Icnt=0.7812 Ito=0.5195
+PASS | icnt_vs_ito_top1_summary | trails=7/13 arch=(0.7959 vs 0.8975) g1.45=(0.9258 vs 0.9336)
 PASS | archive_replay_zero_winner_mismatch | max_rel_J=4.967e-09

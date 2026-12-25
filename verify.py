@@ -635,6 +635,30 @@ def run_checks(raw_path, summary_path):
           mob["top1_Icnt"] > mob["top1_Ito"] + 0.2 and mob["spearman_Icnt"] > mob["spearman_Ito"] + 0.2,
           "Icnt={0:.4f} Ito={1:.4f}".format(mob["top1_Icnt"], mob["top1_Ito"]))
 
+    # 7b. Exact I_CNT vs I_TO comparison across all 13 regimes (incl. archive & gamma0=1.45)
+    iv = summ["icnt_vs_ito_summary"]
+    trails_top1 = [r["label"] for r in all_rows if r["top1_Icnt"] < r["top1_Ito"]]
+    beats_b_top1 = [r["label"] for r in all_rows if r["top1_b_Icnt"] > r["top1_b_Ito"]]
+    beats_sp = [r["label"] for r in all_rows if r["spearman_Icnt"] > r["spearman_Ito"]]
+    trails_aw = [r["label"] for r in all_rows if r["auroc_win_Icnt"] < r["auroc_win_Ito"]]
+    g145 = [r for r in summ["gamma0_sweep"] if r["label"] == "gamma0_1.45"][0]
+    check("icnt_vs_ito_top1_summary",
+          iv["n_regimes"] == len(all_rows) == 13
+          and iv["icnt_trails_ito_top1_count"] == len(trails_top1) == 7
+          and iv["icnt_trails_ito_top1_labels"] == trails_top1
+          and iv["icnt_beats_ito_barrier_top1_count"] == len(beats_b_top1) == 13
+          and iv["icnt_beats_ito_spearman_count"] == len(beats_sp) == 13
+          and iv["icnt_trails_ito_auroc_win_count"] == len(trails_aw) == 7
+          and iv["icnt_beats_ito_auroc_win_count"] == len(all_rows) - len(trails_aw) == 6
+          and close(iv["archive_uncorrelated_top1_Icnt"], t_cnt * invN, 1e-12)
+          and close(iv["archive_uncorrelated_top1_Ito"], t_to * invN, 1e-12)
+          and close(iv["gamma0_1p45_top1_Icnt"], g145["top1_Icnt"], 1e-12)
+          and close(iv["gamma0_1p45_top1_Ito"], g145["top1_Ito"], 1e-12)
+          and g145["top1_Icnt"] < g145["top1_Ito"]
+          and (t_cnt * invN) < (t_to * invN),
+          "trails={0}/13 arch=({1:.4f} vs {2:.4f}) g1.45=({3:.4f} vs {4:.4f})".format(
+              len(trails_top1), t_cnt * invN, t_to * invN, g145["top1_Icnt"], g145["top1_Ito"]))
+
     # 8. Archive replay check metadata
     rc = summ["archive_replay_check"]
     check("archive_replay_zero_winner_mismatch",

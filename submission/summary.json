@@ -649,6 +649,28 @@
       "winner_barrierless_frac": 0
     }
   ],
+  "icnt_vs_ito_summary": {
+    "archive_uncorrelated_top1_Icnt": 0.7958984375,
+    "archive_uncorrelated_top1_Ito": 0.8974609375,
+    "gamma0_1p45_top1_Icnt": 0.92578125,
+    "gamma0_1p45_top1_Ito": 0.93359375,
+    "icnt_beats_ito_auroc_win_count": 6,
+    "icnt_beats_ito_barrier_top1_count": 13,
+    "icnt_beats_ito_spearman_count": 13,
+    "icnt_beats_ito_top1_count": 6,
+    "icnt_trails_ito_auroc_win_count": 7,
+    "icnt_trails_ito_top1_count": 7,
+    "icnt_trails_ito_top1_labels": [
+      "gamma0_0.70",
+      "gamma0_0.95",
+      "gamma0_1.20",
+      "gamma0_1.45",
+      "archive_uncorrelated",
+      "uncorrelated_g1.2",
+      "thermo_aligned_g1.2"
+    ],
+    "n_regimes": 13
+  },
   "persistence_window": {
     "D_ss": 0.00673794699909,
     "accessible": 31824,
