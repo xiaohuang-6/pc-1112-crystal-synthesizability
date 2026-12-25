@@ -1,4 +1,4 @@
-{"passed": 31, "problem": "PC-1112", "status": "PASS", "total": 31, "verifier": "verify.py (pure Python 3 stdlib)"}
+{"passed": 33, "problem": "PC-1112", "status": "PASS", "total": 33, "verifier": "verify.py (pure Python 3 stdlib)"}
 PASS | schema_problem_id | problem_id=PC-1112 branch=cluster_else
 PASS | schema_columns | n_cols=21
 PASS | schema_row_count | rows=40960
@@ -24,6 +24,8 @@ PASS | overflow_stress_test | naive_overflow=True v_end=-1088.88 log_mfpt=4.4771
 PASS | elasticity_3_to_2_exact | el_gamma=3.000000000 el_dmu=-2.000000000
 PASS | envelope_theorem_exact | x*=6.73267968 dW/dk=6.73267968
 PASS | kramers_discrete_continuum_conv | final_diff=2.11e-04
+PASS | finite_barrier_inversion_bound_exact | dE_inv=-0.016515 old=0.049506 B_neg=-0.1500 sweep=2000 mm=0 eq_err=4.32e-12
+PASS | finite_barrier_inversion_zeng_limit | max_err=0.00e+00
 PASS | all_regimes_Icnt_beats_Ehull | n_regimes=13
 PASS | regime_top1_plus_inv_eq_1 | conservation identity
 PASS | ostwald_ehull_worse_than_random | n_ostwald=2

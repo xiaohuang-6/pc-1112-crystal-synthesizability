@@ -14,6 +14,7 @@ import gzip
 import json
 import math
 import os
+import random
 import sys
 
 
@@ -506,6 +507,111 @@ def run_checks(raw_path, summary_path):
         prev_abs = abs(diff)
     check("kramers_discrete_continuum_conv", kc_ok and prev_abs < 3e-4,
           "final_diff={0:.2e}".format(prev_abs))
+
+    # 6b. Finite-barrier inversion bound (Theorem 1, item 3) vs direct I_k < I_0
+    def inv_bound_k0(g0, gk, dm0, D0, Dk):
+        W0 = 4.0 * g0 ** 3 / (27.0 * dm0 ** 2)
+        B = 1.0 + math.log((Dk / D0) * math.sqrt(gk / g0)) / W0
+        if B <= 0.0:
+            return W0, B, None
+        dE_inv = dm0 * (1.0 - (gk / g0) ** 1.5 * (B ** -0.5))
+        return W0, B, dE_inv
+
+    def I_cnt_k0(g, dm, D):
+        W = 4.0 * g ** 3 / (27.0 * dm ** 2)
+        A = D * math.sqrt(g) / (3.0 * math.sqrt(math.pi))
+        return W - math.log(A)
+
+    fb = ac["finite_barrier_inversion_bound"]
+    ce = fb["counterexample"]
+    ce_W0, ce_B, ce_dE_inv = inv_bound_k0(ce["gamma_0"], ce["gamma_k"], ce["dmu_0"], ce["D_0"], ce["D_k"])
+    ce_I0 = I_cnt_k0(ce["gamma_0"], ce["dmu_0"], ce["D_0"])
+    ce_Ik = I_cnt_k0(ce["gamma_k"], ce["dmu_0"] - ce["dE_k"], ce["D_k"])
+    ce_B_old = 1.0 + math.log((ce["D_0"] / ce["D_k"]) * math.sqrt(ce["gamma_0"] / ce["gamma_k"])) / ce_W0
+    ce_dE_old = ce["dmu_0"] * (1.0 - (ce["gamma_k"] / ce["gamma_0"]) ** 1.5 * (ce_B_old ** -0.5))
+    ce_direct = (ce_Ik < ce_I0)
+    ce_bound = (ce_B > 0.0 and ce["dE_k"] < ce_dE_inv)
+    ce_old = (ce["dE_k"] < ce_dE_old)
+
+    # Non-positive bracket tests (B < 0 and exact B == 0)
+    np_cfg = fb["nonpositive_bracket"]
+    np_W0, np_B, np_dE_inv = inv_bound_k0(np_cfg["gamma_0"], np_cfg["gamma_k"], np_cfg["dmu_0"], np_cfg["D_0"], np_cfg["D_k"])
+    np_I0 = I_cnt_k0(np_cfg["gamma_0"], np_cfg["dmu_0"], np_cfg["D_0"])
+    probe_dE = [-0.5, -0.1, 0.0, 0.01, 0.1, 0.25, 0.299, 0.299999]
+    np_any_inv = any(I_cnt_k0(np_cfg["gamma_k"], np_cfg["dmu_0"] - e, np_cfg["D_k"]) < np_I0 for e in probe_dE)
+    Dk_b0 = np_cfg["D_0"] * math.sqrt(np_cfg["gamma_0"] / np_cfg["gamma_k"]) * math.exp(-np_W0)
+    _, bz_B, bz_dE_inv = inv_bound_k0(np_cfg["gamma_0"], np_cfg["gamma_k"], np_cfg["dmu_0"], np_cfg["D_0"], Dk_b0)
+    bz_any_inv = any(I_cnt_k0(np_cfg["gamma_k"], np_cfg["dmu_0"] - e, Dk_b0) < np_I0 for e in probe_dE)
+
+    # Deterministic random sweep comparing bound with direct I_k < I_0
+    rng = random.Random(fb["sweep_seed"])
+    n_trials = fb["sweep_trials"]
+    n_b_pos = 0
+    n_b_nonpos = 0
+    n_straddle = 0
+    n_mismatch = 0
+    max_eq_err = 0.0
+    for t in range(n_trials):
+        g0 = rng.uniform(0.5, 4.0)
+        gk = rng.uniform(0.3, 4.0)
+        dm0 = rng.uniform(0.05, 1.5)
+        D0 = math.exp(rng.uniform(-4.0, 4.0))
+        Dk = D0 * math.exp(rng.uniform(-25.0, 15.0))
+        _, B, dE_inv = inv_bound_k0(g0, gk, dm0, D0, Dk)
+        I0 = I_cnt_k0(g0, dm0, D0)
+        if B > 0.0:
+            n_b_pos += 1
+            dmk_eq = dm0 - dE_inv
+            if dmk_eq > 1e-12:
+                max_eq_err = max(max_eq_err, abs(I_cnt_k0(gk, dmk_eq, Dk) - I0))
+            if t % 2 == 0 and -0.5 < dE_inv < dm0 - 1e-4:
+                delta = rng.choice([-1.0, 1.0]) * (10.0 ** rng.uniform(-6.0, -2.0))
+                dE = dE_inv + delta
+                if dE >= dm0:
+                    dE = dE_inv - abs(delta)
+                n_straddle += 1
+            else:
+                dE = rng.uniform(0.0, dm0 * 0.999)
+            pred = (dE < dE_inv)
+        else:
+            n_b_nonpos += 1
+            dE = rng.uniform(0.0, dm0 * 0.999)
+            pred = False
+        Ik = I_cnt_k0(gk, dm0 - dE, Dk)
+        if abs(Ik - I0) < 1e-10 * max(1.0, abs(I0), abs(Ik)):
+            continue
+        if (Ik < I0) != pred:
+            n_mismatch += 1
+
+    check("finite_barrier_inversion_bound_exact",
+          ce_B > 0.0 and (not ce_direct) and (not ce_bound) and ce_old
+          and close(ce_W0, ce["W_0"], 1e-10) and close(ce_B, ce["bracket_B"], 1e-10)
+          and close(ce_dE_inv, ce["dE_inv"], 1e-10) and close(ce_dE_old, ce["dE_old_buggy"], 1e-10)
+          and close(ce_I0, ce["I_0"], 1e-10) and close(ce_Ik, ce["I_k"], 1e-10)
+          and np_B < 0.0 and np_dE_inv is None and (not np_any_inv)
+          and close(np_B, np_cfg["bracket_B"], 1e-10)
+          and bz_B == 0.0 and bz_dE_inv is None and (not bz_any_inv)
+          and n_b_pos == fb["sweep_b_pos"] and n_b_nonpos == fb["sweep_b_nonpos"]
+          and n_straddle == fb["sweep_straddle"] and n_mismatch == 0 and max_eq_err < 1e-10,
+          "dE_inv={0:.6f} old={1:.6f} B_neg={2:.4f} sweep={3} mm={4} eq_err={5:.2e}".format(
+              ce_dE_inv, ce_dE_old, np_B, n_trials, n_mismatch, max_eq_err))
+
+    # Equal-prefactor / infinite-barrier limit matches Zeng et al. (arXiv:2309.05800) Eq. S4
+    zeng_max_err = 0.0
+    for g0, gk, dm0 in [(2.0, 1.5, 0.3), (1.8, 1.2, 0.25), (3.0, 2.1, 0.5), (1.2, 1.2, 0.4), (1.2, 1.5, 0.4)]:
+        Dk_eq = math.sqrt(g0 / gk)
+        _, B_eq, dE_eq = inv_bound_k0(g0, gk, dm0, 1.0, Dk_eq)
+        dE_zeng = dm0 * (1.0 - (gk / g0) ** 1.5)
+        if not close(B_eq, 1.0, 1e-14):
+            zeng_max_err = math.inf
+        else:
+            zeng_max_err = max(zeng_max_err, abs(dE_eq - dE_zeng))
+        if gk < g0:
+            dm0_zeng_s4 = dE_zeng / (1.0 - (gk / g0) ** 1.5)
+            zeng_max_err = max(zeng_max_err, abs(dm0_zeng_s4 - dm0))
+    check("finite_barrier_inversion_zeng_limit",
+          zeng_max_err < 1e-13 and close(zeng_max_err, fb["zeng_s4_max_err"], 1e-14),
+          "max_err={0:.2e}".format(zeng_max_err))
 
     # 7. Sweep & coupling regime structural invariants
     all_rows = summ["gamma0_sweep"] + summ["coupling_regimes"]

@@ -18,6 +18,43 @@
       "dlnW_dlnGamma_fd": 2.99999999998,
       "x_star": 6.73267967573
     },
+    "finite_barrier_inversion_bound": {
+      "counterexample": {
+        "D_0": 1.0,
+        "D_k": 0.049787068367863944,
+        "I_0": 14.493127921148231,
+        "I_k": 16.43266798349054,
+        "W_0": 13.168724279835393,
+        "bound_inverts": false,
+        "bracket_B": 0.7702399577287228,
+        "dE_inv": -0.016514521709097528,
+        "dE_k": 0.01,
+        "dE_old_buggy": 0.04950649258378018,
+        "direct_inverts": false,
+        "dmu_0": 0.3,
+        "gamma_0": 2.0,
+        "gamma_k": 1.9,
+        "old_buggy_inverts": true
+      },
+      "nonpositive_bracket": {
+        "D_0": 1.0,
+        "D_k": 3.059023205018258e-07,
+        "W_0": 13.168724279835393,
+        "bracket_B": -0.14998542868840326,
+        "dmu_0": 0.3,
+        "gamma_0": 2.0,
+        "gamma_k": 1.5,
+        "inverts_at_any_probed_dE": false
+      },
+      "sweep_b_nonpos": 877,
+      "sweep_b_pos": 1123,
+      "sweep_max_eq_err": 4.320099833421409e-12,
+      "sweep_mismatches": 0,
+      "sweep_seed": 1112,
+      "sweep_straddle": 506,
+      "sweep_trials": 2000,
+      "zeng_s4_max_err": 0.0
+    },
     "kramers_convergence": [
       {
         "W_star": 6.58436213992,

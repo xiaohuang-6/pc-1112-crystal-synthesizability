@@ -11,7 +11,8 @@ Reproducible artifacts for [PC-001112 · Structure-based criteria for the synthe
    - **507 / 1,024 (49.51%)** original `fastest` winners are barrierless (`419` $i^* < 1$, `88` negative discriminant), saturating every shard at $J_{\max} \approx 0.0161\text{–}0.0173$ (growth-drift time).
    - Fixed linear-space `exp(±v)` overflow (`solve_orig` gives `NaN` at `n=2000, cost=0.7, dg=0.6`, $v_{\text{end}} = -1088.88$; `solve_fixed` gives finite $\ln\tau = 4.47712$, $\ln J_{\text{SS}} = -1.07374$), `:-inf` check, `emin = -inf`, adaptive cutoff $n_{\text{adapt}} = \lceil i^* + 8 w_Z + 16\rceil$, exact steady-state $J_{\text{SS}}$ (`64/1024` winners change), transition-kernel switches (`bd_i`: `19/1024`, `sym`: `14/1024`, `met`: `10/1024`), and `setprecision(17)`.
 3. **Analytical theorems & blind zero-parameter benchmark (`submission/proof.md`):**
-   - Exact closed-form barrier $W_k^*$, Zeldovich prefactor $A_k = D_k\Delta_k^{1/4}/(3\sqrt{\pi})$, exact Ostwald–Turnbull inversion bound, **3:2 interfacial-vs-driving elasticity**, and double-barrier persistence window.
+   - Exact closed-form barrier $W_k^*$, explicit Becker–Döring / Zeldovich prefactor $A_k = D_k\Delta_k^{1/4}/(3\sqrt{\pi})$, curvature/Tolman $\kappa_k i^{1/3}$ and envelope terms, corrected finite-barrier inversion bound $\Delta E_k^{\text{inv}}$ (with positivity domain condition $B_k > 0$, verified against direct $\mathcal{I}_k^{\text{CNT}} < \mathcal{I}_0^{\text{CNT}}$ across the counterexample, $B_k \le 0$ boundary cases, and a 2,000-trial sweep), and double-barrier persistence window.
+   - Explicitly cites Zeng et al., *Sci. Adv.* **10**, eadj5431 (2024; [arXiv:2309.05800](https://arxiv.org/abs/2309.05800)), noting that the equal-prefactor / infinite-barrier boundary $\Delta E_k/\Delta\mu_0 < 1 - (\gamma_k/\gamma_0)^{3/2}$ (Eq. S4, Fig. 1b) and the $\gamma^3/\Delta\mu^2$ `3:2` scaling (Eq. 1) are already known; the additions here are the explicit prefactor, finite-barrier and curvature terms, persistence window, and audited solver repairs.
    - Across 13 regimes (up to `512` replicas × `40` phases each), $\mathcal{I}^{\text{CNT}} = W^* - \ln A$ beats $\Delta E_{\text{hull}}$ on Spearman $\rho$ and AUROC in every regime (e.g., `barrier_dom_ostwald_g2.0`: `E_hull` top-1 **`0.00%`**, AUROC **`0.3942`** vs $\mathcal{I}^{\text{CNT}}$ top-1 **`99.80%`**, AUROC **`0.9999`**; `mobility_dom_g1.2`: $\mathcal{I}^{\text{TO}}$ `51.95%` vs $\mathcal{I}^{\text{CNT}}$ `78.13%`).
 
 ## Repository Layout
@@ -22,7 +23,7 @@ Reproducible artifacts for [PC-001112 · Structure-based criteria for the synthe
 - `submission/check_output.txt` — verifier output snapshot.
 - `src/solve_orig.cpp` — archived baseline solver (verbatim reference).
 - `src/solve_fixed.cpp` — patched C++17 solver (`-Wall -Wextra -Werror -fopenmp`).
-- `verify.py`, `verify.sh` — pure Python 3.6+ stdlib verifier (byte-identical across runs).
+- `verify.py`, `verify.sh` — pure Python 3.6+ stdlib verifier (33/33 checks, byte-identical across runs).
 - `tests/tamper_test.py` — 8-case negative tamper suite.
 - `log.md` — chronological work log.
 
