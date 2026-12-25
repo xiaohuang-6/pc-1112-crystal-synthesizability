@@ -1,0 +1,32 @@
+{"passed": 31, "problem": "PC-1112", "status": "PASS", "total": 31, "verifier": "verify.py (pure Python 3 stdlib)"}
+PASS | schema_problem_id | problem_id=PC-1112 branch=cluster_else
+PASS | schema_columns | n_cols=21
+PASS | schema_row_count | rows=40960
+PASS | all_values_finite | 40960x21 finite check
+PASS | barrier_regime_exact_40960 | reg_mm=0 nad_mm=0
+PASS | barrier_analytics_40960 | max_errs=(0.00e+00,1.14e-13,1.14e-13,1.14e-13,0.00e+00)
+PASS | discrete_chain_replay_12 | n_checked=12 (incl 4 gt800) max_err=1.14e-13
+PASS | audit_regime_counts_all | {'interior': 37349, 'gt800': 459, 'sub1': 2806, 'neg_disc': 346}
+PASS | audit_truncated_by_shard | [0, 19, 115, 325]
+PASS | audit_regime_counts_fastest_orig | {'interior': 517, 'gt800': 0, 'sub1': 419, 'neg_disc': 88}
+PASS | audit_regime_counts_fastest_jss | {'interior': 521, 'gt800': 0, 'sub1': 415, 'neg_disc': 88}
+PASS | audit_regime_counts_lowest | {'interior': 827, 'gt800': 0, 'sub1': 187, 'neg_disc': 10}
+PASS | audit_extrema | v800=[-489.766,122.986] max_i*=5951.754
+PASS | audit_max_J_by_shard | orig=[0.01692, 0.01734, 0.01676, 0.01607] jss=[0.5485, 0.531, 0.4227, 0.3398]
+PASS | audit_tail_trunc_shift | max_dlog=116.5649
+PASS | audit_lowest_eq_fastest | (90,84,61,95)
+PASS | audit_fastest_changes | j8=64 ja=64 sy=14 me=10 cn=209 to=105
+PASS | archive_regime_top1 | eh=0.0820 to=0.8975 cnt=0.7959
+PASS | archive_regime_barrier_top1 | b_eh=0.0410 b_cnt=0.8447
+PASS | archive_regime_spearman_auroc | sp_eh=0.4237 sp_cnt=0.9953 aw_cnt=0.9895
+PASS | persistence_window_exact | both=12520 meta_gt005=4965 max_eh=0.09019
+PASS | overflow_stress_test | naive_overflow=True v_end=-1088.88 log_mfpt=4.47712
+PASS | elasticity_3_to_2_exact | el_gamma=3.000000000 el_dmu=-2.000000000
+PASS | envelope_theorem_exact | x*=6.73267968 dW/dk=6.73267968
+PASS | kramers_discrete_continuum_conv | final_diff=2.11e-04
+PASS | all_regimes_Icnt_beats_Ehull | n_regimes=13
+PASS | regime_top1_plus_inv_eq_1 | conservation identity
+PASS | ostwald_ehull_worse_than_random | n_ostwald=2
+PASS | barrier_dom_Icnt_gt_99pct | top1=[0.9941, 0.998]
+PASS | mobility_dom_Icnt_beats_Ito | Icnt=0.7812 Ito=0.5195
+PASS | archive_replay_zero_winner_mismatch | max_rel_J=4.967e-09
